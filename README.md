@@ -42,6 +42,23 @@ python3 main.py            # reads /input/<id>.in, writes /output/<id>.out
 python3 main.py in.json out.json   # explicit paths (local testing)
 ```
 
+## Verification
+
+Local checks against the kit's 13 public examples (12 practice snapshots +
+the brief's example), scored with the kit's own checker:
+
+```sh
+for c in ex1 p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12; do
+  python3 main.py kit/examples/input/$c.in /tmp/$c.out
+  node kit/examples/reference/checker/pack/main.ts \
+    kit/examples/input/$c.in kit/examples/reference/$c.out /tmp/$c.out
+done
+```
+
+Determinism: run the same case twice and compare bytes — both runs must
+write identical output. No network is used at runtime; only the Python
+standard library is imported.
+
 ## Files
 
 - `main.py` — the entrypoint; pure Python 3.13 standard library.

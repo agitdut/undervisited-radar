@@ -30,7 +30,9 @@ The fitted weights below come from that practice fit (L2-regularised
 logistic regression, leave-one-case-out validated at 80/96 dev points).
 Only games with predicted probability >= 0.12 are listed, at most 10,
 likeliest first. The program is deterministic: no randomness, no network,
-standard library only, and it runs in milliseconds.
+standard library only, and it runs in milliseconds. It reads one snapshot
+file and writes one answer file (argv paths, else /input/<id>.in to
+/output/<id>.out); a malformed record is skipped, never fatal.
 """
 
 import json
@@ -87,7 +89,10 @@ def platform_drift(games):
 
 def game_features(g, drift):
     """The ten model features for one game record."""
-    d = g["daily_visits"]
+    # Hidden snapshots carry exactly 14 daily counts; keep only the last
+    # 14 if a record ever carries more, so a longer history cannot shift
+    # the window the model was fitted on.
+    d = g["daily_visits"][-14:]
     age = g["days_since_release"]
     n = len(d)
     # Days before release are zeros; only active (post-release) days count.
